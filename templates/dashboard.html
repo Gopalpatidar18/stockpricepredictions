@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block content %}<h2 class="mb-4 text-white"><i class="fas fa-tachometer-alt me-2"></i>Analytics Dashboard</h2>
+<div class="row g-4 mb-4"><div class="col-md-3"><div class="card glass-card stat-card p-3">
+<h5 class="text-muted">Active Predictions</h5><h2 class="fw-bold text-success">{{ recent_preds|length }}</h2></div></div>
+<div class="col-md-3"><div class="card glass-card stat-card p-3"><h5 class="text-muted">Avg Model Accuracy (R²)</h5>
+{% if recent_preds %}<h2 class="fw-bold text-info">{{ '%.2f'|format(recent_preds|map(attribute='accuracy_metrics')|map('fromjson')|map(attribute='r2')|sum / recent_preds|length|float) }}</h2>
+{% else %}<h2 class="fw-bold text-secondary">--</h2>{% endif %}</div></div>
+<div class="col-md-6"><div class="card glass-card p-3"><h5 class="text-white"><i class="fas fa-history me-2"></i>Recent Activity</h5>
+<ul class="list-group list-group-flush bg-transparent">{% for p in recent_preds %}
+<li class="list-group-item bg-transparent text-light d-flex justify-content-between align-items-center">
+<span>{{ p.symbol }} <span class="badge bg-{{ 'success' if 'BUY' in p.recommendation else 'warning' }}">{{ p.recommendation }}</span></span>
+<small>{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</small></li>{% else %}
+<li class="list-group-item bg-transparent text-muted text-center py-3">No predictions yet.</li>{% endfor %}</ul></div></div></div>
+<div class="card glass-card p-4 mb-4"><h4 class="text-white mb-3">Market Trend Visualization</h4><div id="dashboardChart" class="w-100" style="height: 350px;"></div></div>
+<script>const days = Array.from({length: 15}, (_, i) => `Day ${i+1}`); const trend = Array.from({length: 15}, () => Math.random() * 10 + 150);
+Plotly.newPlot('dashboardChart', [{x: days, y: trend, type: 'scatter', mode: 'lines+markers', line: {color: '#00e676', width: 3}, marker: {size: 8}}], {
+paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: {color: '#ccc'}, xaxis: {gridcolor: '#333'}, yaxis: {gridcolor: '#333'}}, {responsive: true});</script>{% endblock %}

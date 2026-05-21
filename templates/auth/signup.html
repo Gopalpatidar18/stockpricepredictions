@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}<div class="row justify-content-center align-items-center vh-100">
+<div class="col-md-5"><div class="card glass-card p-4"><h3 class="text-center mb-4 text-white"><i class="fas fa-user-plus me-2"></i>Create Account</h3>
+<form method="POST"><div class="mb-3"><label class="text-light">Email</label><input type="email" name="email" class="form-control glass-input" required></div>
+<div class="mb-3"><label class="text-light">Username</label><input type="text" name="username" class="form-control glass-input" required></div>
+<div class="mb-3"><label class="text-light">Password</label><input type="password" name="password" class="form-control glass-input" required></div>
+<button type="submit" class="btn btn-primary w-100 mt-2">Sign Up</button></form>
+<div class="text-center mt-3"><a href="{{ url_for('login') }}" class="text-light">Already have an account? Login</a></div></div></div></div>{% endblock %}

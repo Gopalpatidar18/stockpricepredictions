@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block content %}<div class="row g-4"><div class="col-lg-4">
+<div class="card glass-card p-4"><h3 class="text-white mb-4"><i class="fas fa-robot me-2"></i>Configure Prediction</h3>
+<form method="POST"><div class="mb-3"><label class="text-light">Select Stock</label>
+<select name="symbol" class="form-select glass-input">{% for s in symbols %}<option value="{{ s }}" {% if symbol == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+<div class="mb-3"><label class="text-light">Forecast Horizon (Days)</label><input type="number" name="horizon" class="form-control glass-input" value="{{ horizon|default(10) }}" min="10" max="20"></div>
+<button type="submit" class="btn btn-primary w-100"><i class="fas fa-brain me-2"></i>Run AI Model</button></form>
+{% if show_result %}<div class="mt-4 text-center"><span class="badge bg-success fs-5 mb-2">Model: {{ result.model }}</span>
+<h2 class="text-white">{{ result.confidence * 100 }}% <small class="fs-6 text-muted">Confidence</small></h2></div>{% endif %}</div></div>
+{% if show_result %}<div class="col-lg-8"><div class="card glass-card p-4 mb-4">
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="text-white"><i class="fas fa-chart-area me-2"></i>Prediction: {{ symbol }}</h4>
+<a href="{{ url_for('export_csv', pred_id=1) }}" class="btn btn-outline-light btn-sm"><i class="fas fa-file-csv me-1"></i>Export CSV</a></div>
+<div id="predictionChart" style="height: 350px;"></div></div><div class="row g-4"><div class="col-md-4">
+<div class="card glass-card p-3"><h6 class="text-muted">Model Metrics</h6><ul class="list-unstyled text-light">
+<li>MAE: {{ result.metrics.mae }}</li><li>RMSE: {{ result.metrics.rmse }}</li><li>R² Score: {{ result.metrics.r2 }}</li></ul></div></div>
+<div class="col-md-4"><div class="card glass-card p-3"><h6 class="text-muted">AI Recommendation</h6>
+<h3 class="text-{{ 'success' if 'BUY' in result.recommendation else 'warning' if 'HOLD' in result.recommendation else 'danger' }}">
+<i class="fas fa-{{ 'arrow-up' if 'BUY' in result.recommendation else 'minus' if 'HOLD' in result.recommendation else 'arrow-down' }} me-2"></i>{{ result.recommendation }}</h3></div></div>
+<div class="col-md-4"><div class="card glass-card p-3"><h6 class="text-muted">AI Insights</h6><ul class="list-unstyled text-light small">{% for i in insights %}<li class="mb-1">{{ i }}</li>{% endfor %}</ul></div></div></div></div>
+{% else %}<div class="col-lg-8"><div class="card glass-card p-5 text-center"><h2 class="text-muted">Configure & Predict</h2>
+<p class="text-secondary">Select a stock and let AI forecast future prices.</p></div></div>{% endif %}</div>
+{% if show_result %}<script>const actuals = JSON.parse('{{ result.actual_history|safe }}'); const preds = JSON.parse('{{ result.predicted|safe }}');
+Plotly.newPlot('predictionChart', [{x: Array.from({length: actuals.length}, (_,i)=>i+1), y: actuals, name: 'Historical', type: 'scatter', mode: 'lines', line: {color: '#4fc3f7'}},
+{x: Array.from({length: preds.length}, (_,i)=>i+1), y: preds, name: 'AI Prediction', type: 'scatter', mode: 'lines', line: {color: '#ffeb3b'}}], {
+paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: {color: '#ccc'}, xaxis: {title: 'Day', gridcolor: '#333'}, yaxis: {gridcolor: '#333'}}, {responsive: true});</script>{% endif %}{% endblock %}
